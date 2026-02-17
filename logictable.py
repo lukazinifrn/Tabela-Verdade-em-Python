@@ -3,8 +3,9 @@
 # entrada. Caso der 2, setaremos esse bit em zero e armazenaremos um carry = 1
 # para o próximo bit.
 # Outra função com as portas lógicas adequadas.
-# Como eu não sei como customizar com argumentos, eles serão escritos diretamente
-# nessa função.
+# Ela vai receber expr como argumento, que será onde o usuário vai por
+# o circuito ou expressão traduzida para python.
+# Se a expressão estiver incorreta, vai ser retornado None
 
 def inputTable(qBits: int) -> list[list[int]]:
     bits: list[int] = [_*0 for _ in range(qBits)]
@@ -23,20 +24,19 @@ def inputTable(qBits: int) -> list[list[int]]:
         inputs.append(bits.copy())
     return inputs
 
-def getOutput(table: list[list[int]]) -> list[int]:
+def getOutput(table: list[list[int]], expr: str) -> list[int]:
     outputs: list[int] = []
     for j in table:
-        # Coloque a lógica das portas aqui.
-        # Vou colocar um exemplo, por hora.
-        # j[0] = p, j[1] = i, j[2] = f.
-        if (j[0] and j[1]) or (not(j[1]) and j[2]):
-            outputs.append(1)
-        else:
-            outputs.append(0)
+        try:
+            outputs.append(int(eval(expr, {"__builtins__": None}, {"j":j})))
+        except:
+            outputs.append(None)
     return outputs
 
-inTable: list[list[int]] = inputTable(3)
-output: list[int] = getOutput(inTable)
+q1: int = int(input("Digite o número de bits: "))
+inTable: list[list[int]] = inputTable(q1)
+q2: str = input("Digite a expressão em formato de código, use j. (Ex: A + B => j[0] or j[1]): ")
+output: list[int] = getOutput(inTable, q2)
 
 for i in range(len(inTable)):
     print(f"{inTable[i]} -> {output[i]}")
